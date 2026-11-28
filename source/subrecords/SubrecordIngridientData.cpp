@@ -7,18 +7,18 @@
 #include <istream>
 #include <assert.h>
 
-ESMSubrecordIngrediantData::ESMSubrecordIngrediantData(std::shared_ptr<ESMSubrecordHeader>& subrecordHeader)
+ESMSubrecordIngridientData::ESMSubrecordIngridientData(std::shared_ptr<ESMSubrecordHeader>& subrecordHeader)
 	: ESMSubrecordCommon(subrecordHeader)
 	, m_Weight(0.0f)
 	, m_Value(0)
 {}
 
-void ESMSubrecordIngrediantData::Write(std::ostream& output)
+void ESMSubrecordIngridientData::Write(std::ostream& output)
 {
 	// NIY
 }
 
-bool ESMSubrecordIngrediantData::Read(std::ifstream& input)
+bool ESMSubrecordIngridientData::Read(std::ifstream& input)
 {
 	if (!ESMSubrecordCommon::Read(input))
 		return false;
@@ -95,7 +95,7 @@ bool ESMSubrecordIngrediantData::Read(std::ifstream& input)
 	return true;
 }
 
-size_t ESMSubrecordIngrediantData::GetDataSize(void) const
+size_t ESMSubrecordIngridientData::GetDataSize(void) const
 {
 	return TotalSum(m_Weight, m_Value) + m_effectID.size() * sizeof(int) + m_skillID.size() * sizeof(int) + m_attributeID.size() * sizeof(int);
 }

@@ -85,7 +85,7 @@ static CreatorsMap<ESMSubrecordCreator> ESMSubrecordCreators =
 	{ DECLARE_SUBRECORD(ESMSubrecordAlchemyApparatusData)		},
 	{ DECLARE_SUBRECORD(ESMSubrecordLockpickData)				},
 	{ DECLARE_SUBRECORD(ESMSubrecordProbeData)					},
-	{ DECLARE_SUBRECORD(ESMSubrecordIngrediantData)				},
+	{ DECLARE_SUBRECORD(ESMSubrecordIngridientData)				},
 	{ DECLARE_SUBRECORD(ESMSubrecordBookData)					},
 	{ DECLARE_SUBRECORD(ESMSubrecordTextValue)					},
 };

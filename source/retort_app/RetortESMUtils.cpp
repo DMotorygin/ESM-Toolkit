@@ -59,6 +59,57 @@ void BuildItems(const RecordsCollection& records_map, std::vector<MagicEffectIte
     }
 }
 
+void GetIngridIconPath(std::wstring& icon)
+{
+    icon.erase(0, 2);
+    icon.erase(icon.length() - 5);
+    std::wstring name = icon;
+    std::transform(name.begin(), name.end(), name.begin(),
+        [](wchar_t c) { return std::towlower(c); });
+    //icon.insert(0, L"b_tx_s_");
+    icon += L".png";
+    std::filesystem::path iconPath =
+        GetExecutableDirectory() / L"PNG" / icon;
+    icon = iconPath;
+}
+
+void BuildIngredients(const RecordsCollection& records_map, 
+    std::vector<IngedientsItem>& ingredients_items)
+{
+    using Map = std::map<unsigned int, std::unique_ptr<ESMRecordGeneral>>;
+    auto& records = std::get<Map>(records_map);
+
+    for (auto& record : records)
+    {
+        if (record.second.get()->GetRecordType() != "INGR")
+            continue;
+
+        ESMSubrecordName* pName = dynamic_cast<ESMSubrecordName*>
+            (record.second.get()->Subrecords()[0].get());
+        assert(pName != nullptr);
+        std::wstring id (pName->Name().begin(), pName->Name().end());
+
+        ESMSubrecordFriendlyName* pFName = dynamic_cast<ESMSubrecordFriendlyName*>
+            (record.second.get()->Subrecords()[2].get());
+        assert(pFName != nullptr);
+        std::wstring name (pFName->Name().begin(), pFName->Name().end());
+
+        // effect icon string (last subrecord)
+        ESMSubrecordEffectIconStringValue* pIconString = dynamic_cast<ESMSubrecordEffectIconStringValue*>
+            (record.second.get()->Subrecords().back().get());
+        assert(pIconString != nullptr);
+        std::wstring icon(pIconString->Get().begin(), pIconString->Get().end());
+        GetIngridIconPath(icon);
+
+        // from Ingridient Data (second to last subrecord)
+        ESMSubrecordIngridientData* pData = dynamic_cast<ESMSubrecordIngridientData*>
+            (record.second.get()->Subrecords()[3].get());
+        assert(pData != nullptr);
+
+        ingredients_items.emplace_back(IngedientsItem{name, id, icon, pData->EffectID(), pData->AttrID()});
+    }
+}
+
 int ReadESM(RecordsCollection& records_map)
 {
     // parse input

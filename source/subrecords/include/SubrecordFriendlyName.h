@@ -15,6 +15,8 @@ public:
 	virtual const char* GetShortName(void) const { return "FNAM"; }
 	virtual size_t GetDataSize(void) const;
 
+    const std::string& Name(void) const { return m_name; }
+
 protected:
 	std::string m_name;
 };

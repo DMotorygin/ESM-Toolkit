@@ -70,6 +70,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
         return FALSE;
 
     BuildItems(records_map, magic_effects_items);
+    BuildIngredients(records_map, ingredients_items);
 
     // TODO: Place code here.
     INITCOMMONCONTROLSEX icc = {};
@@ -227,11 +228,11 @@ void UpdateList2() // ingredients_items
     for (const auto& item : ingredients_items)
     {
         // filtering logic
-        if (true)
+        if (false)
             continue;
 
         // icon idx
-        int imageIndex = GetImageIndex(item.icon, hImageListMGEF, ingredients_imageCache);
+        int imageIndex = GetImageIndex(item.icon, hImageListINGR, ingredients_imageCache);
 
         // UI elements
         LVITEMW lv = {};
@@ -242,6 +243,12 @@ void UpdateList2() // ingredients_items
 
         // text fields
         ListView_InsertItem(hList2, &lv);
+
+        ListView_SetItemText(
+            hList2, row, 1, (LPWSTR)item.name.c_str());
+
+        ListView_SetItemText(
+            hList2, row, 2, (LPWSTR)item.id.c_str());
 
         ++row;
     }
@@ -360,7 +367,7 @@ void CreateMainControls(HWND hWnd)
     ListView_InsertColumn(hList2, 1, &col);
 
     col.pszText = (LPWSTR)L"ID";
-    col.cx = 50;
+    col.cx = 100;
     ListView_InsertColumn(hList2, 3, &col);
 
     // - Image list with Ingredients
@@ -397,6 +404,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                 HIWORD(wParam) == EN_CHANGE)
             {
                 UpdateList1();
+                UpdateList2();
                 return 0;
             }
 
@@ -419,6 +427,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         {
             CreateMainControls(hWnd);
             UpdateList1();
+            UpdateList2();
             return 0;
         }
     case WM_PAINT:
