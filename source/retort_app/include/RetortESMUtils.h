@@ -6,9 +6,9 @@
 #include <windows.h>
 #include <commctrl.h>
 
-void BuildItems(const RecordsCollection& records_map, std::vector<MagicEffectItem>& items);
+void BuildItems(const RecordsCollection& records_map, MagicEffectItems& items);
 
-void BuildIngredients(const RecordsCollection& records_map, std::vector<IngedientsItem>& ingredients_items);
+void BuildIngredients(const RecordsCollection& records_map, IngedientsItems& ingredients_items);
 
 int ReadESM(RecordsCollection& records_map);
 

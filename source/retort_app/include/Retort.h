@@ -3,19 +3,20 @@
 #include "resource.h"
 
 #include <string>
+#include <unordered_map>
 
 struct MagicEffectItem
 {
     const std::wstring name;
     const std::wstring description;
-    const std::wstring id;
     const std::wstring icon;
 };
+
+using MagicEffectItems = std::unordered_map<int, MagicEffectItem>;
 
 struct IngedientsItem
 {
     const std::wstring name;
-    const std::wstring id;
     const std::wstring icon;
     int effectId[4];
     int attrId[4];
@@ -23,14 +24,15 @@ struct IngedientsItem
     // but there are no alchemical ingredients that affect skills
 
     IngedientsItem(
-        const std::wstring& name,
-        const std::wstring& id,
-        const std::wstring& icon,
-        const int* effect,
-        const int* attr)
-        : name(name), id(id), icon(icon)
+        const std::wstring& _name,
+        const std::wstring& _icon,
+        const int* pEffects,
+        const int* pAttrs)
+        : name(_name), icon(_icon)
     {
-        std::copy(effect, effect + 4, effectId);
-        std::copy(attr, attr + 4, attrId);
+        std::copy(pEffects, pEffects + 4, effectId);
+        std::copy(pAttrs, pAttrs + 4, attrId);
     };
 };
+
+using IngedientsItems = std::unordered_map<std::wstring, IngedientsItem>;

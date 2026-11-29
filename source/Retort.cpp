@@ -42,8 +42,8 @@ HIMAGELIST hImageListINGR = nullptr;
 
 
 RecordsCollection records_map;
-std::vector<MagicEffectItem> magic_effects_items;
-std::vector<IngedientsItem> ingredients_items;
+MagicEffectItems magic_effects_items;
+IngedientsItems ingredients_items;
 std::unordered_map<std::wstring, int> magic_effects_imageCache;
 std::unordered_map<std::wstring, int> ingredients_imageCache;
 
@@ -190,11 +190,11 @@ void UpdateList1()
     for (const auto& item : magic_effects_items)
     {
         // filtering logic
-        if (!ContainsIgnoreCase(item.name, filter))
+        if (!ContainsIgnoreCase(item.second.name, filter))
             continue;
 
         // icon idx
-        int imageIndex = GetImageIndex(item.icon, hImageListMGEF, magic_effects_imageCache);
+        int imageIndex = GetImageIndex(item.second.icon, hImageListMGEF, magic_effects_imageCache);
 
         // UI elements
         LVITEMW lv = {};
@@ -207,19 +207,20 @@ void UpdateList1()
         ListView_InsertItem(hList, &lv);
 
         ListView_SetItemText(
-            hList, row, 1, (LPWSTR)item.name.c_str());
+            hList, row, 1, (LPWSTR)item.second.name.c_str());
 
         ListView_SetItemText(
-            hList, row, 2, (LPWSTR)item.description.c_str());
+            hList, row, 2, (LPWSTR)item.second.description.c_str());
 
+        std::wstring id = std::to_wstring(item.first);
         ListView_SetItemText(
-            hList, row, 3, (LPWSTR)item.id.c_str());
+            hList, row, 3, (LPWSTR)id.c_str());
 
         ++row;
     }
 }
 
-void UpdateList2() // ingredients_items
+void UpdateList2(int effectID) // ingredients_items
 {
     ListView_DeleteAllItems(hList2);
 
@@ -228,11 +229,16 @@ void UpdateList2() // ingredients_items
     for (const auto& item : ingredients_items)
     {
         // filtering logic
-        if (false)
+        bool hasEffect = ((effectID == item.second.effectId[0]) ||
+            (effectID == item.second.effectId[1]) ||
+            (effectID == item.second.effectId[2]) ||
+            (effectID == item.second.effectId[3]));
+
+        if (!hasEffect)
             continue;
 
         // icon idx
-        int imageIndex = GetImageIndex(item.icon, hImageListINGR, ingredients_imageCache);
+        int imageIndex = GetImageIndex(item.second.icon, hImageListINGR, ingredients_imageCache);
 
         // UI elements
         LVITEMW lv = {};
@@ -245,10 +251,10 @@ void UpdateList2() // ingredients_items
         ListView_InsertItem(hList2, &lv);
 
         ListView_SetItemText(
-            hList2, row, 1, (LPWSTR)item.name.c_str());
+            hList2, row, 1, (LPWSTR)item.second.name.c_str());
 
         ListView_SetItemText(
-            hList2, row, 2, (LPWSTR)item.id.c_str());
+            hList2, row, 2, (LPWSTR)item.first.c_str());
 
         ++row;
     }
@@ -404,7 +410,6 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                 HIWORD(wParam) == EN_CHANGE)
             {
                 UpdateList1();
-                UpdateList2();
                 return 0;
             }
 
@@ -427,7 +432,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         {
             CreateMainControls(hWnd);
             UpdateList1();
-            UpdateList2();
+            UpdateList2(-1);
             return 0;
         }
     case WM_PAINT:
@@ -473,6 +478,37 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         }
         PostQuitMessage(0);
         break;
+    case WM_NOTIFY:
+        {
+            LPNMHDR pnmh = (LPNMHDR)lParam;
+
+            // Double-click on List1
+            if (pnmh->hwndFrom == hList &&
+                pnmh->code == NM_DBLCLK)
+            {
+                LPNMITEMACTIVATE pnmia =
+                    (LPNMITEMACTIVATE)lParam;
+
+                int selectedRow = pnmia->iItem;
+
+                if (selectedRow != -1)
+                {
+                    // Get the ID from column 3
+                    wchar_t buffer[256] = {};
+
+                    ListView_GetItemText(
+                        hList,
+                        selectedRow,
+                        3,
+                        buffer,
+                        256
+                    );
+
+                    int effectID = _wtoi(buffer);
+                    UpdateList2(effectID);
+                }
+            }
+        }
     default:
         return DefWindowProc(hWnd, message, wParam, lParam);
     }

@@ -23,7 +23,7 @@ using namespace Gdiplus;
 #pragma comment(lib, "Comctl32.lib")
 #pragma comment(lib, "Gdiplus.lib")
 
-void BuildItems(const RecordsCollection& records_map, std::vector<MagicEffectItem>& items)
+void BuildItems(const RecordsCollection& records_map, MagicEffectItems& items)
 {
     using Map = std::map<unsigned int, std::unique_ptr<ESMRecordMagicEffect>>;
     auto& records = std::get<Map>(records_map);
@@ -34,14 +34,17 @@ void BuildItems(const RecordsCollection& records_map, std::vector<MagicEffectIte
 
         ESMSubrecordDescription* pDesc =
             (ESMSubrecordDescription*)pMGEF->Subrecords().back().get();
+        assert(pDesc != nullptr);
         std::string mgefDesc = pDesc->Get();
         std::wstring description(mgefDesc.begin(), mgefDesc.end());
 
         SubrecordIDValue* pID = (SubrecordIDValue*)pMGEF->Subrecords()[0].get();
+        assert(pID != nullptr);
         std::wstring id = std::to_wstring(pID->IntValue());
 
         ESMSubrecordEffectIconStringValue* pIconString =
             (ESMSubrecordEffectIconStringValue*)pMGEF->Subrecords()[2].get();
+        assert(pIconString != nullptr);
         std::string iconName = pIconString->Get();
         std::wstring icon(iconName.begin(), iconName.end());
         icon.erase(0, 7);
@@ -55,7 +58,7 @@ void BuildItems(const RecordsCollection& records_map, std::vector<MagicEffectIte
             GetExecutableDirectory() / L"PNG" / icon;
         icon = iconPath;
 
-        items.emplace_back(MagicEffectItem{ name, description, id, icon });
+        items.emplace(pID->IntValue(), MagicEffectItem{ name, description, icon });
     }
 }
 
@@ -74,7 +77,7 @@ void GetIngridIconPath(std::wstring& icon)
 }
 
 void BuildIngredients(const RecordsCollection& records_map, 
-    std::vector<IngedientsItem>& ingredients_items)
+    IngedientsItems& ingredients_items)
 {
     using Map = std::map<unsigned int, std::unique_ptr<ESMRecordGeneral>>;
     auto& records = std::get<Map>(records_map);
@@ -106,7 +109,7 @@ void BuildIngredients(const RecordsCollection& records_map,
             (record.second.get()->Subrecords()[3].get());
         assert(pData != nullptr);
 
-        ingredients_items.emplace_back(IngedientsItem{name, id, icon, pData->EffectID(), pData->AttrID()});
+        ingredients_items.emplace(id, IngedientsItem{name, icon, pData->EffectID(), pData->AttrID()});
     }
 }
 
