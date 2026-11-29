@@ -121,16 +121,18 @@ int ReadESM(RecordsCollection& records_map)
     if (argv == nullptr || argc < 2)
         return 1;
 
-    std::wstring widePath(argv[1]);
-    std::string filepath(widePath.begin(), widePath.end());
+    // read esm
+    for (int idx = 1; idx < argc; ++idx)
+    {
+        std::wstring widePath(argv[idx]);
+        std::string filepath(widePath.begin(), widePath.end());
+        bool success = ReadBinESMToMap(filepath, records_map);
+        assert(success);
+        if (!success)
+            return 1;
+    }
 
     LocalFree(argv);
-
-    // read esm
-    bool success = ReadBinESMToMap(filepath, records_map);
-    assert(success);
-    if (!success)
-        return 1;
 
     return 0;
 }
