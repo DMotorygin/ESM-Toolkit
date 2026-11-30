@@ -39,20 +39,14 @@ bool ESMSubrecordMasterFile::Read(std::ifstream& input)
 	// read subrecord data
 	assert(strncmp(m_subrecordHeader->GetSubrecordType().data(), "MAST", 4) == 0);
 
-	input.read(reinterpret_cast<char*>(&m_nameLength), sizeof(m_nameLength));
-	if ((input.rdstate() & std::ifstream::failbit) != 0)
-		return false;
-
-	m_fileName.resize(m_nameLength);
-	input.read(m_fileName.data(), m_nameLength);
-	if ((input.rdstate() & std::ifstream::failbit) != 0)
-		return false;
+    size_t stringLength = m_subrecordHeader->GetDataSize();
+    m_fileName.resize(stringLength);
+    input.read(m_fileName.data(), stringLength);
+    if ((input.rdstate() & std::ifstream::failbit) != 0)
+        return false;
 
 #ifdef DUMP_ESM_TO_XML
 	res = xmlTextWriterStartElement(writer, BAD_CAST "Subrecord_Contents");
-	assert(res != -1);
-
-	res = xmlTextWriterWriteAttribute(writer, BAD_CAST "Name Length", BAD_CAST std::to_string(m_nameLength).c_str());
 	assert(res != -1);
 
 	res = xmlTextWriterWriteAttribute(writer, BAD_CAST "File Name", BAD_CAST m_fileName.c_str());
@@ -75,7 +69,7 @@ void ESMSubrecordMasterFile::Write(std::ostream& output)
 
 size_t ESMSubrecordMasterFile::GetDataSize(void) const
 {
-	return m_fileName.size() + sizeof(m_nameLength);
+	return m_fileName.size();
 }
 
 bool ESMSubrecordMasterFile::IsValid(void) const

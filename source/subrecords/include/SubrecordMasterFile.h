@@ -17,7 +17,6 @@ public:
 	virtual bool IsValid(void) const;
 
 protected:
-	int m_nameLength;
 	std::string m_fileName;
 };
 
