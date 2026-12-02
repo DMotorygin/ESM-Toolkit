@@ -207,6 +207,11 @@ unsigned int ESMRecordGeneral::UUID(void) const
     if (pScptHeader != nullptr)
         return hashString(pScptHeader->Name());
 
+    // This is SSCR record - script on start up
+    ESMSubrecordName* pScptName = dynamic_cast<ESMSubrecordName*>(m_subrecords[1].get());
+    if (pScptName != nullptr)
+        return hashString(pScptName->Name());
+
     throw;
     return 0; // dummy return
 }

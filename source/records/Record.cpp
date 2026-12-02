@@ -179,6 +179,13 @@ bool ESMRecordGameSetting::Read(std::ifstream& input)
 	return true;
 }
 
+static CreatorsMap<ESMSubrecordCreator> RegionSubrecordCreators =
+{
+    { DECLARE_SUBRECORD_PAIR("BNAM", ESMSubrecordRegionStringValue)				},
+    { DECLARE_SUBRECORD_PAIR("CNAM", ESMSubrecordRegionColorData)				},
+    { DECLARE_SUBRECORD_PAIR("SNAM", ESMSubrecordRegionSoundData)				},
+};
+
 bool ESMRecordRegion::Read(std::ifstream& input)
 {
 #ifdef DUMP_ESM_TO_XML
@@ -219,30 +226,43 @@ bool ESMRecordRegion::Read(std::ifstream& input)
 		return true; // valid case
 	}
 
-	do
-	{
-		std::shared_ptr<ESMSubrecordHeader> subrecordHeader = std::make_unique<ESMSubrecordHeader>();
-		bool success = subrecordHeader->Read(input);
-		if (!success)
-			return false;
+    do
+    {
+        std::shared_ptr<ESMSubrecordHeader> subrecordHeader = std::make_unique<ESMSubrecordHeader>();
+        bool success = subrecordHeader->Read(input);
+        if (!success)
+            return false;
 
-		if (strncmp(subrecordHeader->GetSubrecordType().data(), "SNAM", 4) != 0)
-		{
-#ifdef DUMP_ESM_TO_XML
-			res = xmlTextWriterEndElement(writer);
-#endif
-			return false;
-		}
+        // find correct record creator function
+        ESMSubrecordCreator pCreator = nullptr;
+        auto it = RegionSubrecordCreators.find(subrecordHeader->GetSubrecordType().data());
+        if (it == RegionSubrecordCreators.end())
+        {
+            pCreator = [](std::shared_ptr<ESMSubrecordHeader>& header) { return (ESMSubrecordIface*) new ESMSubrecordUnknown(header); };
+        }
+        else
+        {
+            pCreator = it->second;
+        }
 
-		m_subrecords.emplace_back(std::make_shared<ESMSubrecordRegionSoundData>(subrecordHeader));
-		success = m_subrecords.back()->Read(input);
-		if (!success || !m_subrecords.back()->IsValid())
-			return false;
+        // create subrecord instance
+        ESMSubrecordIface* pSubrecord = pCreator(subrecordHeader);
 
-		totalSize += m_subrecords.back()->GetDataSize() + ESMSubrecordHeader::HeaderSize();
-	}
-	while(totalSize < m_recordHeader->GetDataSize());
-	assert(totalSize == m_recordHeader->GetDataSize());
+        // read subrecord
+        success = pSubrecord->Read(input);
+        if (!success)
+            return false;
+
+        success = pSubrecord->IsValid();
+        assert(success);
+        if (!success)
+            return false;
+
+        m_subrecords.push_back(std::shared_ptr<ESMSubrecordIface>(pSubrecord));
+
+        totalSize += m_subrecords.back()->GetDataSize() + ESMSubrecordHeader::HeaderSize();
+    } while (totalSize < m_recordHeader->GetDataSize());
+    assert(totalSize == m_recordHeader->GetDataSize());
 
 #ifdef DUMP_ESM_TO_XML
 	res = xmlTextWriterEndElement(writer);

@@ -19,6 +19,8 @@ ESMSubrecordWeatherData::ESMSubrecordWeatherData(std::shared_ptr<ESMSubrecordHea
 	, m_thunder(0)
 	, m_ash(0)
 	, m_blight(0)
+	, m_unknown1(-1)
+	, m_unknown2(-1)
 {}
 
 void ESMSubrecordWeatherData::Write(std::ostream & output)
@@ -38,8 +40,11 @@ bool ESMSubrecordWeatherData::Read(std::ifstream& input)
 	int res = 0;
 #endif
 
+    // this subrecord is unique as it can be 8 and 10 bytes
+    const size_t dataSize = m_subrecordHeader->GetDataSize();
+
 	// read subrecord data
-	input.read(reinterpret_cast<char*>(&m_clear), GetDataSize());
+	input.read(reinterpret_cast<char*>(&m_clear), dataSize);
 	if ((input.rdstate() & std::ifstream::failbit) != 0)
 		return false;
 	//input.read(reinterpret_cast<char*>(&m_clear), sizeof(m_clear));
@@ -85,6 +90,8 @@ bool ESMSubrecordWeatherData::Read(std::ifstream& input)
 	res = xmlTextWriterWriteAttribute(writer, BAD_CAST "thunder", BAD_CAST std::to_string(m_thunder).c_str());		assert(res != -1);
 	res = xmlTextWriterWriteAttribute(writer, BAD_CAST "ash", BAD_CAST std::to_string(m_ash).c_str());				assert(res != -1);
 	res = xmlTextWriterWriteAttribute(writer, BAD_CAST "blight", BAD_CAST std::to_string(m_blight).c_str());		assert(res != -1);
+	res = xmlTextWriterWriteAttribute(writer, BAD_CAST "blight", BAD_CAST std::to_string(m_unknown1).c_str());		assert(res != -1);
+	res = xmlTextWriterWriteAttribute(writer, BAD_CAST "blight", BAD_CAST std::to_string(m_unknown2).c_str());		assert(res != -1);
 
 	res = xmlTextWriterEndElement(writer);	assert(res != -1);
 	res = xmlTextWriterEndElement(writer);	assert(res != -1);
@@ -95,7 +102,8 @@ bool ESMSubrecordWeatherData::Read(std::ifstream& input)
 
 size_t ESMSubrecordWeatherData::GetDataSize(void) const
 {
-	return 8;
+    // this subrecord is unique as it can be 8 and 10 bytes
+    return m_subrecordHeader->GetDataSize();
 }
 
 ESMSubrecordRegionColorData::ESMSubrecordRegionColorData(std::shared_ptr<ESMSubrecordHeader>& subrecordHeader)

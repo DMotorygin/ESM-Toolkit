@@ -97,10 +97,7 @@ std::unique_ptr<ESMRecordIface> ReadESMRecord(std::ifstream& input, bool& result
     // read record
     success = pESMObj->Read(input);
     result = success;
-    assert(success);
-
-    //if (!success) // don't want to abort want app to process failure
-        //std::abort();
+    //assert(success);
 
     std::unique_ptr<ESMRecordIface> esmObjWrapper(pESMObj);
     return esmObjWrapper;
@@ -157,12 +154,12 @@ bool ReadBinESMToMap(std::string filepath,
     chrono::time_point t0 = chrono::now();
 
     // Read in one thread because reading from HDD
+    bool success = false;
     do {
-        bool success = false;
         std::unique_ptr<ESMRecordIface> esmObjWrapper(ReadESMRecord(input, success));
         if (success)
             AssignRecord<RECORDS>(records_map, std::move(esmObjWrapper));
-    } while (input && !input.eof());
+    } while (input && !input.eof() && success);
     input.close();
 
     // output time log

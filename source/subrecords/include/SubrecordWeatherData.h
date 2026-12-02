@@ -25,6 +25,8 @@ protected:
 	char m_thunder;
 	char m_ash;
 	char m_blight;
+    char m_unknown1;
+    char m_unknown2;
 };
 
 template <> inline const char* GetSubrecordShortName<ESMSubrecordWeatherData>(void) { return "WEAT"; }

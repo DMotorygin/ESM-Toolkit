@@ -208,8 +208,8 @@ public:
 			std::make_shared<ESMSubrecordName>(),
 			std::make_shared<ESMSubrecordFriendlyName>(),
 			std::make_shared<ESMSubrecordWeatherData>(),
-			std::make_shared<ESMSubrecordRegionStringValue>(),
-			std::make_shared<ESMSubrecordRegionColorData>(),
+			//std::make_shared<ESMSubrecordRegionStringValue>(),
+			//std::make_shared<ESMSubrecordRegionColorData>(),
 			//std::make_shared<ESMSubrecordRegionSoundData>(), // <= create dynamically because different records have different number of this subrecord
 		};
 	}
