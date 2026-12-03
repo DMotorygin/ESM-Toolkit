@@ -35,8 +35,9 @@ WCHAR szTitle[MAX_LOADSTRING];                  // The title bar text
 WCHAR szWindowClass[MAX_LOADSTRING];            // the main window class name
 
 HWND hFilter = nullptr;
-HWND hList = nullptr;
-HWND hList2 = nullptr;
+HWND hEffectsList = nullptr;
+HWND hIngridientsList = nullptr;
+HWND hSelectedIngridientList = nullptr;
 HIMAGELIST hImageListMGEF = nullptr;
 HIMAGELIST hImageListINGR = nullptr;
 
@@ -183,7 +184,7 @@ void UpdateList1()
 
     std::wstring filter = buffer;
 
-    ListView_DeleteAllItems(hList);
+    ListView_DeleteAllItems(hEffectsList);
 
     int row = 0;
 
@@ -203,18 +204,18 @@ void UpdateList1()
         lv.iImage = imageIndex;
         lv.pszText = (LPWSTR)L"";
 
+        ListView_InsertItem(hEffectsList, &lv);
+
         // text fields
-        ListView_InsertItem(hList, &lv);
+        ListView_SetItemText(
+            hEffectsList, row, 1, (LPWSTR)item.second.name.c_str());
 
         ListView_SetItemText(
-            hList, row, 1, (LPWSTR)item.second.name.c_str());
-
-        ListView_SetItemText(
-            hList, row, 2, (LPWSTR)item.second.description.c_str());
+            hEffectsList, row, 2, (LPWSTR)item.second.description.c_str());
 
         std::wstring id = std::to_wstring(item.first);
         ListView_SetItemText(
-            hList, row, 3, (LPWSTR)id.c_str());
+            hEffectsList, row, 3, (LPWSTR)id.c_str());
 
         ++row;
     }
@@ -222,7 +223,7 @@ void UpdateList1()
 
 void UpdateList2(int effectID) // ingredients_items
 {
-    ListView_DeleteAllItems(hList2);
+    ListView_DeleteAllItems(hIngridientsList);
 
     int row = 0;
 
@@ -248,15 +249,59 @@ void UpdateList2(int effectID) // ingredients_items
         lv.pszText = (LPWSTR)L"";
 
         // text fields
-        ListView_InsertItem(hList2, &lv);
+        ListView_InsertItem(hIngridientsList, &lv);
 
         ListView_SetItemText(
-            hList2, row, 1, (LPWSTR)item.second.name.c_str());
+            hIngridientsList, row, 1, (LPWSTR)item.second.name.c_str());
 
         ListView_SetItemText(
-            hList2, row, 2, (LPWSTR)item.first.c_str());
+            hIngridientsList, row, 2, (LPWSTR)item.first.c_str());
 
         ++row;
+    }
+}
+
+void UpdateList3(std::wstring& igredientID)
+{
+    ListView_DeleteAllItems(hSelectedIngridientList);
+
+    const auto item = ingredients_items.find(igredientID);
+    if (item == ingredients_items.end())
+        return;
+
+    int row = 0;
+    for (unsigned idx = 0; idx < 4; ++idx)
+    {
+        int effectID = item->second.effectId[idx];
+
+        const auto effect_it = magic_effects_items.find(effectID);
+        if (effect_it == magic_effects_items.end())
+            continue;
+        // icon idx
+        int imageIndex = GetImageIndex(effect_it->second.icon, hImageListMGEF, magic_effects_imageCache);
+
+        // UI elements
+        LVITEMW lv = {};
+        lv.mask = LVIF_TEXT | LVIF_IMAGE;
+        lv.iItem = row;
+        lv.iImage = imageIndex;
+        lv.pszText = (LPWSTR)L"";
+
+        int inserted = ListView_InsertItem(hSelectedIngridientList, &lv);
+        assert(inserted != -1);
+
+        // text fields
+        ListView_SetItemText(
+            hSelectedIngridientList, row, 1, (LPWSTR)effect_it->second.name.c_str());
+
+        ListView_SetItemText(
+            hSelectedIngridientList, row, 2, (LPWSTR)effect_it->second.description.c_str());
+
+        std::wstring id = std::to_wstring(effect_it->first);
+        ListView_SetItemText(
+            hSelectedIngridientList, row, 3, (LPWSTR)id.c_str());
+
+        row++;
     }
 }
 
@@ -285,9 +330,10 @@ void CreateMainControls(HWND hWnd)
     int listX1 = 10;
     int listX2 = listX1 + listWidth + 100;
     int listY = 46;
+    int listY2 = listY + listHeight + 100;
 
     // - Magic Effects View
-    hList = CreateWindowExW(
+    hEffectsList = CreateWindowExW(
         WS_EX_CLIENTEDGE,
         WC_LISTVIEWW,
         L"",
@@ -302,7 +348,7 @@ void CreateMainControls(HWND hWnd)
     );
 
     ListView_SetExtendedListViewStyle(
-        hList,
+        hEffectsList,
         LVS_EX_FULLROWSELECT |
         LVS_EX_GRIDLINES |
         LVS_EX_DOUBLEBUFFER
@@ -313,19 +359,19 @@ void CreateMainControls(HWND hWnd)
 
     col.pszText = (LPWSTR)L"";
     col.cx = 36;
-    ListView_InsertColumn(hList, 0, &col);
+    ListView_InsertColumn(hEffectsList, 0, &col);
 
     col.pszText = (LPWSTR)L"Name";
     col.cx = 160;
-    ListView_InsertColumn(hList, 1, &col);
+    ListView_InsertColumn(hEffectsList, 1, &col);
 
     col.pszText = (LPWSTR)L"Description";
     col.cx = 300;
-    ListView_InsertColumn(hList, 2, &col);
+    ListView_InsertColumn(hEffectsList, 2, &col);
 
     col.pszText = (LPWSTR)L"ID";
     col.cx = 50;
-    ListView_InsertColumn(hList, 3, &col);
+    ListView_InsertColumn(hEffectsList, 3, &col);
 
     // - Image list with Magic Effects
     hImageListMGEF = ImageList_Create(
@@ -335,13 +381,13 @@ void CreateMainControls(HWND hWnd)
     );
 
     ListView_SetImageList(
-        hList,
+        hEffectsList,
         hImageListMGEF,
         LVSIL_SMALL
     );
 
     // - Ingedients View
-    hList2 = CreateWindowExW(
+    hIngridientsList = CreateWindowExW(
         WS_EX_CLIENTEDGE,
         WC_LISTVIEWW,
         L"",
@@ -356,7 +402,7 @@ void CreateMainControls(HWND hWnd)
     );
 
     ListView_SetExtendedListViewStyle(
-        hList2,
+        hIngridientsList,
         LVS_EX_FULLROWSELECT |
         LVS_EX_GRIDLINES |
         LVS_EX_DOUBLEBUFFER
@@ -366,15 +412,15 @@ void CreateMainControls(HWND hWnd)
 
     col.pszText = (LPWSTR)L"";
     col.cx = 36;
-    ListView_InsertColumn(hList2, 0, &col);
+    ListView_InsertColumn(hIngridientsList, 0, &col);
 
     col.pszText = (LPWSTR)L"Name";
     col.cx = 160;
-    ListView_InsertColumn(hList2, 1, &col);
+    ListView_InsertColumn(hIngridientsList, 1, &col);
 
     col.pszText = (LPWSTR)L"ID";
     col.cx = 100;
-    ListView_InsertColumn(hList2, 3, &col);
+    ListView_InsertColumn(hIngridientsList, 2, &col);
 
     // - Image list with Ingredients
     hImageListINGR = ImageList_Create(
@@ -384,8 +430,47 @@ void CreateMainControls(HWND hWnd)
     );
 
     ListView_SetImageList(
-        hList2,
+        hIngridientsList,
         hImageListINGR,
+        LVSIL_SMALL
+    );
+
+    // - Selected Ingridient Table
+    hSelectedIngridientList = CreateWindowExW(
+        WS_EX_CLIENTEDGE,
+        WC_LISTVIEWW,
+        L"",
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP |
+        LVS_REPORT | LVS_SHOWSELALWAYS,
+        listX2, listY2,
+        listWidth, listHeight,
+        hWnd,
+        (HMENU)(INT_PTR)(IDC_LIST + 1),
+        hInst,
+        nullptr
+    );
+
+    col.mask = LVCF_TEXT | LVCF_WIDTH;
+
+    col.pszText = (LPWSTR)L"";
+    col.cx = 36;
+    ListView_InsertColumn(hSelectedIngridientList, 0, &col);
+
+    col.pszText = (LPWSTR)L"Name";
+    col.cx = 160;
+    ListView_InsertColumn(hSelectedIngridientList, 1, &col);
+
+    col.pszText = (LPWSTR)L"Description";
+    col.cx = 300;
+    ListView_InsertColumn(hSelectedIngridientList, 2, &col);
+
+    col.pszText = (LPWSTR)L"ID";
+    col.cx = 50;
+    ListView_InsertColumn(hSelectedIngridientList, 3, &col);
+
+    ListView_SetImageList( // re-using effects image list because it's the same images
+        hSelectedIngridientList,
+        hImageListMGEF,
         LVSIL_SMALL
     );
 }
@@ -455,7 +540,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
             // Keep ListView dimensions fixed
             MoveWindow(
-                hList,
+                hEffectsList,
                 10, 46,
                 640, 242,
                 TRUE
@@ -483,7 +568,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
             LPNMHDR pnmh = (LPNMHDR)lParam;
 
             // Double-click on List1
-            if (pnmh->hwndFrom == hList &&
+            if (pnmh->hwndFrom == hEffectsList &&
                 pnmh->code == NM_DBLCLK)
             {
                 LPNMITEMACTIVATE pnmia =
@@ -497,7 +582,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                     wchar_t buffer[256] = {};
 
                     ListView_GetItemText(
-                        hList,
+                        hEffectsList,
                         selectedRow,
                         3,
                         buffer,
@@ -506,6 +591,32 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
                     int effectID = _wtoi(buffer);
                     UpdateList2(effectID);
+                }
+            }
+
+            if (pnmh->hwndFrom == hIngridientsList &&
+                pnmh->code == NM_CLICK)
+            {
+                LPNMITEMACTIVATE pnmia =
+                    (LPNMITEMACTIVATE)lParam;
+
+                int selectedRow = pnmia->iItem;
+
+                if (selectedRow != -1)
+                {
+                    // Get the clicked item's text (example: column 0)
+                    wchar_t buffer[256] = {};
+
+                    ListView_GetItemText(
+                        hIngridientsList,
+                        selectedRow,
+                        2,
+                        buffer,
+                        256
+                    );
+
+                    std::wstring ingredID(buffer); ingredID += L'\0';
+                    UpdateList3(ingredID);
                 }
             }
         }
