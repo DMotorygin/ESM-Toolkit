@@ -38,6 +38,7 @@ HWND hFilter = nullptr;
 HWND hEffectsList = nullptr;
 HWND hIngridientsList = nullptr;
 HWND hSelectedIngridientList = nullptr;
+HWND hCurrentPotionList = nullptr;
 HIMAGELIST hImageListMGEF = nullptr;
 HIMAGELIST hImageListINGR = nullptr;
 
@@ -305,6 +306,65 @@ void UpdateList3(std::wstring& igredientID)
     }
 }
 
+std::vector<std::wstring> selected_ingredients;
+
+void PushIntoList4(std::wstring& ingredientID)
+{
+    ListView_DeleteAllItems(hCurrentPotionList);
+
+    if (selected_ingredients.size() > 3)
+        return; // max 4 ingredients
+
+    selected_ingredients.push_back(ingredientID);
+
+    // TODO: move table update from below into separate function
+
+    // Table layout:
+    // - Ingredient Icon
+    // - Ingredient Name
+    // - Effect Icon
+    // - Effect Name
+    // - Ingredient Id
+
+    int row = 0;
+    for (auto& id : selected_ingredients)
+    {
+        const auto item = ingredients_items.find(id);
+        if (item == ingredients_items.end())
+            return;
+
+        // icon idx
+        int imageIndex = GetImageIndex(item->second.icon, hImageListINGR, ingredients_imageCache);
+
+        // push into table (first unused row)
+        // UI elements
+        LVITEMW lv = {};
+        lv.mask = LVIF_TEXT | LVIF_IMAGE;
+        lv.iItem = row;
+        lv.iImage = imageIndex;
+        lv.pszText = (LPWSTR)L"";
+
+        int inserted = ListView_InsertItem(hCurrentPotionList, &lv);
+        assert(inserted != -1);
+
+        // text fields
+        ListView_SetItemText(
+            hCurrentPotionList, row, 1, (LPWSTR)item->second.name.c_str());
+
+        ListView_SetItemText(
+            hCurrentPotionList, row, 4, (LPWSTR)item->first.c_str());
+
+        row++;
+    }
+}
+
+void RemoveFromList4(std::wstring& igredientID)
+{
+    ListView_DeleteAllItems(hCurrentPotionList);
+
+    // find and remove from selected_ingredients, then run update of hCurrentPotionList
+}
+
 void CreateMainControls(HWND hWnd)
 {
     // Filter input
@@ -445,7 +505,7 @@ void CreateMainControls(HWND hWnd)
         listX2, listY2,
         listWidth, listHeight,
         hWnd,
-        (HMENU)(INT_PTR)(IDC_LIST + 1),
+        (HMENU)(INT_PTR)(IDC_LIST + 2),
         hInst,
         nullptr
     );
@@ -473,6 +533,53 @@ void CreateMainControls(HWND hWnd)
         hImageListMGEF,
         LVSIL_SMALL
     );
+
+    // - Potion in progress Table
+    hCurrentPotionList = CreateWindowExW(
+        WS_EX_CLIENTEDGE,
+        WC_LISTVIEWW,
+        L"",
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP |
+        LVS_REPORT | LVS_SHOWSELALWAYS,
+        listX1, listY2,
+        listWidth, listHeight,
+        hWnd,
+        (HMENU)(INT_PTR)(IDC_LIST + 3),
+        hInst,
+        nullptr
+    );
+
+    col.pszText = (LPWSTR)L""; // Ingredient Icon
+    col.cx = 36;
+    ListView_InsertColumn(hCurrentPotionList, 0, &col);
+
+    col.pszText = (LPWSTR)L"Ingredient";
+    col.cx = 160;
+    ListView_InsertColumn(hCurrentPotionList, 1, &col);
+
+    col.pszText = (LPWSTR)L""; // Effect Icon
+    col.cx = 36;
+    ListView_InsertColumn(hCurrentPotionList, 2, &col);
+
+    col.pszText = (LPWSTR)L"Effect";
+    col.cx = 160;
+    ListView_InsertColumn(hCurrentPotionList, 3, &col);
+
+    col.pszText = (LPWSTR)L"ID";
+    col.cx = 50;
+    ListView_InsertColumn(hCurrentPotionList, 4, &col);
+
+    ListView_SetImageList(
+        hCurrentPotionList,
+        hImageListINGR,
+        LVSIL_SMALL
+    );
+
+    //ListView_SetImageList( // re-using effects image list because it's the same images
+    //    hCurrentPotionList,
+    //    hImageListMGEF,
+    //    LVSIL_SMALL
+    //);
 }
 
 //
@@ -617,6 +724,58 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
                     std::wstring ingredID(buffer); ingredID += L'\0';
                     UpdateList3(ingredID);
+                }
+            }
+
+            if (pnmh->hwndFrom == hIngridientsList &&
+                pnmh->code == NM_DBLCLK)
+            {
+                LPNMITEMACTIVATE pnmia =
+                    (LPNMITEMACTIVATE)lParam;
+
+                int selectedRow = pnmia->iItem;
+
+                if (selectedRow != -1)
+                {
+                    // Get the clicked item's text (example: column 0)
+                    wchar_t buffer[256] = {};
+
+                    ListView_GetItemText(
+                        hIngridientsList,
+                        selectedRow,
+                        2,
+                        buffer,
+                        256
+                    );
+
+                    std::wstring ingredID(buffer); ingredID += L'\0';
+                    PushIntoList4(ingredID);
+                }
+            }
+            
+            if (pnmh->hwndFrom == hCurrentPotionList &&
+                pnmh->code == NM_DBLCLK)
+            {
+                LPNMITEMACTIVATE pnmia =
+                    (LPNMITEMACTIVATE)lParam;
+
+                int selectedRow = pnmia->iItem;
+
+                if (selectedRow != -1)
+                {
+                    // Get the clicked item's text (example: column 0)
+                    wchar_t buffer[256] = {};
+
+                    ListView_GetItemText(
+                        hCurrentPotionList,
+                        selectedRow,
+                        4,
+                        buffer,
+                        256
+                    );
+
+                    std::wstring ingredID(buffer); ingredID += L'\0';
+                    RemoveFromList4(ingredID);
                 }
             }
         }
