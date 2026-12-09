@@ -356,6 +356,15 @@ void PushIntoList4(std::wstring& ingredientID)
     if (selected_ingredients.size() >= 4)
         return; // max 4 ingredients
 
+    auto it = std::find(
+        selected_ingredients.begin(),
+        selected_ingredients.end(),
+        ingredientID
+    );
+
+    if (it != selected_ingredients.end())
+        return;
+
     selected_ingredients.push_back(ingredientID);
 
     UpdateList4();
@@ -363,7 +372,6 @@ void PushIntoList4(std::wstring& ingredientID)
 
 void RemoveFromList4(std::wstring& ingredientID)
 {
-    // find and remove from selected_ingredients, then run update of hCurrentPotionList
     auto it = std::find(
         selected_ingredients.begin(),
         selected_ingredients.end(),
@@ -799,6 +807,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                 }
             }
         }
+        break;
     default:
         return DefWindowProc(hWnd, message, wParam, lParam);
     }
