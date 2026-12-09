@@ -21,6 +21,7 @@
 #include <filesystem>
 #include <cwctype>
 #include <unordered_map>
+#include <set>
 
 #pragma comment(lib, "Comctl32.lib")
 #pragma comment(lib, "Gdiplus.lib")
@@ -349,6 +350,74 @@ void UpdateList4()
 
         row++;
     }
+
+    // potion effects
+    std::set<int> igredientsEffects;
+    std::set<int> potionEffects;
+    for (const auto& item_id : selected_ingredients)
+    {
+        auto item = ingredients_items.find(item_id);
+        if (item == ingredients_items.end())
+            return;
+
+        for (size_t idx = 0; idx < 4; ++idx)
+        {
+            auto it = igredientsEffects.find(item->second.effectId[idx]);
+            if (it != igredientsEffects.end())
+                potionEffects.emplace(item->second.effectId[idx]);
+
+            igredientsEffects.emplace(item->second.effectId[idx]);
+        }
+    }
+
+    int effect_row = 0;
+    for (int effectID : potionEffects)
+    {
+        const auto item = magic_effects_items.find(effectID);
+        if (item == magic_effects_items.end())
+            return;
+
+        if (effect_row >= row)
+        {
+            LVITEMW lv = {};
+            lv.mask = LVIF_TEXT | LVIF_IMAGE;
+            lv.iItem = effect_row;
+            lv.iImage = -1;
+            lv.pszText = (LPWSTR)L"";
+
+            int inserted = ListView_InsertItem(hCurrentPotionList, &lv);
+            assert(inserted != -1);
+        }
+
+        // push into table
+        // - text field
+        ListView_SetItemText(
+            hCurrentPotionList,
+            effect_row,
+            3,
+            (LPWSTR)item->second.name.c_str()
+        );
+
+        // - icon
+        // - I did not knew that only 1 image list can be assigned to ListView when designing architecture;
+        // - which is why I duplicate images; hacky lazy way to fix this issue
+        int imageIndex = GetImageIndex(
+            item->second.icon,
+            hImageListINGR,
+            ingredients_imageCache
+        );
+
+        LVITEMW lv = {};
+        lv.mask = LVIF_IMAGE;
+        lv.iItem = effect_row;
+        lv.iSubItem = 2;
+        lv.iImage = imageIndex;
+
+        BOOL success = ListView_SetItem(hCurrentPotionList, &lv);
+        assert(success);
+
+        effect_row++;
+    }
 }
 
 void PushIntoList4(std::wstring& ingredientID)
@@ -574,7 +643,8 @@ void CreateMainControls(HWND hWnd)
         hCurrentPotionList,
         LVS_EX_FULLROWSELECT |
         LVS_EX_GRIDLINES |
-        LVS_EX_DOUBLEBUFFER
+        LVS_EX_DOUBLEBUFFER |
+        LVS_EX_SUBITEMIMAGES
     );
 
     col.pszText = (LPWSTR)L""; // Ingredient Icon
