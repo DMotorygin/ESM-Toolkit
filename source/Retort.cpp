@@ -308,23 +308,16 @@ void UpdateList3(std::wstring& igredientID)
 
 std::vector<std::wstring> selected_ingredients;
 
-void PushIntoList4(std::wstring& ingredientID)
+void UpdateList4()
 {
+// Table layout:
+// - Ingredient Icon
+// - Ingredient Name
+// - Effect Icon
+// - Effect Name
+// - Ingredient Id
+
     ListView_DeleteAllItems(hCurrentPotionList);
-
-    if (selected_ingredients.size() > 3)
-        return; // max 4 ingredients
-
-    selected_ingredients.push_back(ingredientID);
-
-    // TODO: move table update from below into separate function
-
-    // Table layout:
-    // - Ingredient Icon
-    // - Ingredient Name
-    // - Effect Icon
-    // - Effect Name
-    // - Ingredient Id
 
     int row = 0;
     for (auto& id : selected_ingredients)
@@ -358,11 +351,31 @@ void PushIntoList4(std::wstring& ingredientID)
     }
 }
 
-void RemoveFromList4(std::wstring& igredientID)
+void PushIntoList4(std::wstring& ingredientID)
 {
-    ListView_DeleteAllItems(hCurrentPotionList);
+    if (selected_ingredients.size() >= 4)
+        return; // max 4 ingredients
 
+    selected_ingredients.push_back(ingredientID);
+
+    UpdateList4();
+}
+
+void RemoveFromList4(std::wstring& ingredientID)
+{
     // find and remove from selected_ingredients, then run update of hCurrentPotionList
+    auto it = std::find(
+        selected_ingredients.begin(),
+        selected_ingredients.end(),
+        ingredientID
+    );
+
+    if (it == selected_ingredients.end())
+        return;
+
+    selected_ingredients.erase(it);
+
+    UpdateList4();
 }
 
 void CreateMainControls(HWND hWnd)
@@ -547,6 +560,13 @@ void CreateMainControls(HWND hWnd)
         (HMENU)(INT_PTR)(IDC_LIST + 3),
         hInst,
         nullptr
+    );
+
+    ListView_SetExtendedListViewStyle(
+        hCurrentPotionList,
+        LVS_EX_FULLROWSELECT |
+        LVS_EX_GRIDLINES |
+        LVS_EX_DOUBLEBUFFER
     );
 
     col.pszText = (LPWSTR)L""; // Ingredient Icon
