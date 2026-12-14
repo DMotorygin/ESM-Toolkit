@@ -31,3 +31,32 @@ inline bool ContainsIgnoreCase(
     return a.find(b) != std::wstring::npos;
 }
 
+/*
+* 		long Strength[2]	(Male/Female)
+		long Intelligence[2]
+		long Willpower[2]
+		long Agility[2]
+		long Speed[2]
+		long Endurance[2]
+		long Personality[2]
+		long Luck[2]
+*/
+
+inline const wchar_t* AttrToStr(int attributeID)
+{
+    static wchar_t* attrName[] = {
+        L"Strength",
+        L"Intelligence",
+        L"Willpower",
+        L"Agility",
+        L"Speed",
+        L"Endurance",
+        L"Personality",
+        L"Luck"
+    };
+
+    assert(attributeID >= 0 && attributeID < 8);
+
+    return attrName[attributeID];
+}
+

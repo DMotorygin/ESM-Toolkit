@@ -238,6 +238,15 @@ void UpdateList2(int effectID) // ingredients_items
             (effectID == item.second.effectId[3]));
 
         if (!hasEffect)
+        {
+            hasEffect =
+                (effectID == (item.second.effectId[0] << (item.second.attrId[0] + 4))) ||
+                (effectID == (item.second.effectId[1] << (item.second.attrId[1] + 4))) ||
+                (effectID == (item.second.effectId[2] << (item.second.attrId[2] + 4))) ||
+                (effectID == (item.second.effectId[3] << (item.second.attrId[3] + 4)));
+        }
+
+        if (!hasEffect)
             continue;
 
         // icon idx
@@ -275,6 +284,9 @@ void UpdateList3(std::wstring& igredientID)
     for (unsigned idx = 0; idx < 4; ++idx)
     {
         int effectID = item->second.effectId[idx];
+
+        if (effectID == 17 || effectID == 22 || effectID == 74 || effectID == 79)
+            effectID = effectID << (item->second.attrId[idx] + 4);
 
         const auto effect_it = magic_effects_items.find(effectID);
         if (effect_it == magic_effects_items.end())
@@ -362,11 +374,15 @@ void UpdateList4()
 
         for (size_t idx = 0; idx < 4; ++idx)
         {
-            auto it = igredientsEffects.find(item->second.effectId[idx]);
-            if (it != igredientsEffects.end())
-                potionEffects.emplace(item->second.effectId[idx]);
+            int effectID = item->second.effectId[idx];
+            if (effectID == 17 || effectID == 22 || effectID == 74 || effectID == 79)
+                effectID = effectID << (item->second.attrId[idx] + 4);
 
-            igredientsEffects.emplace(item->second.effectId[idx]);
+            auto it = igredientsEffects.find(effectID);
+            if (it != igredientsEffects.end())
+                potionEffects.emplace(effectID);
+
+            igredientsEffects.emplace(effectID);
         }
     }
 

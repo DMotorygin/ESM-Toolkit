@@ -40,7 +40,6 @@ void BuildItems(const RecordsCollection& records_map, MagicEffectItems& items)
 
         SubrecordIDValue* pID = (SubrecordIDValue*)pMGEF->Subrecords()[0].get();
         assert(pID != nullptr);
-        std::wstring id = std::to_wstring(pID->IntValue());
 
         ESMSubrecordEffectIconStringValue* pIconString =
             (ESMSubrecordEffectIconStringValue*)pMGEF->Subrecords()[2].get();
@@ -58,7 +57,16 @@ void BuildItems(const RecordsCollection& records_map, MagicEffectItems& items)
             GetExecutableDirectory() / L"PNG" / icon;
         icon = iconPath;
 
-        items.emplace(pID->IntValue(), MagicEffectItem{ name, description, icon });
+        int key = pID->IntValue();
+
+        if (key == 17 || key == 22 || key == 74 || key == 79) {
+            for (int idx = 0; idx < 8; ++idx)
+                items.emplace(key << (idx+4), 
+                    MagicEffectItem{ name + L" " + AttrToStr(idx), description, icon });
+            continue;
+        }
+
+        items.emplace(key, MagicEffectItem{ name, description, icon });
     }
 }
 
