@@ -688,12 +688,6 @@ void CreateMainControls(HWND hWnd)
         hImageListINGR,
         LVSIL_SMALL
     );
-
-    //ListView_SetImageList( // re-using effects image list because it's the same images
-    //    hCurrentPotionList,
-    //    hImageListMGEF,
-    //    LVSIL_SMALL
-    //);
 }
 
 //
@@ -890,6 +884,32 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
                     std::wstring ingredID(buffer); ingredID += L'\0';
                     RemoveFromList4(ingredID);
+                }
+            }
+
+            if (pnmh->hwndFrom == hCurrentPotionList &&
+                pnmh->code == NM_CLICK)
+            {
+                LPNMITEMACTIVATE pnmia =
+                    (LPNMITEMACTIVATE)lParam;
+
+                int selectedRow = pnmia->iItem;
+
+                if (selectedRow != -1)
+                {
+                    // Get the clicked item's text (example: column 0)
+                    wchar_t buffer[256] = {};
+
+                    ListView_GetItemText(
+                        hCurrentPotionList,
+                        selectedRow,
+                        4,
+                        buffer,
+                        256
+                    );
+
+                    std::wstring ingredID(buffer); ingredID += L'\0';
+                    UpdateList3(ingredID);
                 }
             }
         }
