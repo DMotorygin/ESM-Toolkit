@@ -28,6 +28,9 @@ void BuildItems(const RecordsCollection& records_map, MagicEffectItems& items)
     using Map = std::map<unsigned int, std::unique_ptr<ESMRecordMagicEffect>>;
     auto& records = std::get<Map>(records_map);
 
+    using GameSettingsMap = std::map<unsigned int, std::unique_ptr<ESMRecordGameSetting>>;
+    auto& gameSettings = std::get<GameSettingsMap>(records_map);
+
     for (auto& record : records)
     {
         const ESMRecordMagicEffect* pMGEF = record.second.get();
@@ -59,14 +62,22 @@ void BuildItems(const RecordsCollection& records_map, MagicEffectItems& items)
 
         int key = pID->IntValue();
 
+        std::string fullName = effectIntIdToStr(key);
+        auto effectNameRecord = gameSettings.find(hashString(fullName));
+        assert(effectNameRecord != gameSettings.end());
+        const ESMRecordGameSetting* pGMST = effectNameRecord->second.get();
+        ESMSubrecordStringValue* pSTRV =
+            (ESMSubrecordStringValue*)pGMST->Subrecords().back().get();
+        std::wstring name2(pSTRV->Get().begin(), pSTRV->Get().end());
+
         if (key == 17 || key == 22 || key == 74 || key == 79) {
             for (int idx = 0; idx < 8; ++idx)
                 items.emplace(key << (idx+4), 
-                    MagicEffectItem{ name + L" " + AttrToStr(idx), description, icon });
+                    MagicEffectItem{ name2 + L" " + AttrToStr(idx), description, icon });
             continue;
         }
 
-        items.emplace(key, MagicEffectItem{ name, description, icon });
+        items.emplace(key, MagicEffectItem{ name2, description, icon });
     }
 }
 
