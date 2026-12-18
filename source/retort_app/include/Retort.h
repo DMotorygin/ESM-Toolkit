@@ -10,9 +10,11 @@ struct MagicEffectItem
     const std::wstring name;
     const std::wstring description;
     const std::wstring icon;
+    const int effectID;
+    const int attrID;
 };
 
-using MagicEffectItems = std::unordered_map<int, MagicEffectItem>;
+using MagicEffectItems = std::unordered_map<unsigned int, MagicEffectItem>;
 
 struct IngedientsItem
 {

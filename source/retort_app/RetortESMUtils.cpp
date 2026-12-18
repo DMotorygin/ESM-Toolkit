@@ -23,7 +23,7 @@ using namespace Gdiplus;
 #pragma comment(lib, "Comctl32.lib")
 #pragma comment(lib, "Gdiplus.lib")
 
-void BuildItems(const RecordsCollection& records_map, MagicEffectItems& items)
+void BuildSpellEffectsItems(const RecordsCollection& records_map, MagicEffectItems& items)
 {
     using Map = std::map<unsigned int, std::unique_ptr<ESMRecordMagicEffect>>;
     auto& records = std::get<Map>(records_map);
@@ -60,9 +60,9 @@ void BuildItems(const RecordsCollection& records_map, MagicEffectItems& items)
             GetExecutableDirectory() / L"PNG" / icon;
         icon = iconPath;
 
-        int key = pID->IntValue();
+        int effectID = pID->IntValue();
 
-        std::string fullName = effectIntIdToStr(key);
+        std::string fullName = effectIntIdToStr(effectID);
         auto effectNameRecord = gameSettings.find(hashString(fullName));
         assert(effectNameRecord != gameSettings.end());
         const ESMRecordGameSetting* pGMST = effectNameRecord->second.get();
@@ -70,14 +70,14 @@ void BuildItems(const RecordsCollection& records_map, MagicEffectItems& items)
             (ESMSubrecordStringValue*)pGMST->Subrecords().back().get();
         std::wstring name2(pSTRV->Get().begin(), pSTRV->Get().end());
 
-        if (key == 17 || key == 22 || key == 74 || key == 79) {
+        if (DoesAffectAttribute(effectID)) {
             for (int idx = 0; idx < 8; ++idx)
-                items.emplace(key << (idx+4), 
-                    MagicEffectItem{ name2 + L" " + AttrToStr(idx), description, icon });
+                items.emplace(effectID2Hash(effectID, idx),
+                    MagicEffectItem{ name2 + L" " + AttrToStr(idx), description, icon, effectID, idx });
             continue;
         }
 
-        items.emplace(key, MagicEffectItem{ name2, description, icon });
+        items.emplace(effectID2Hash(effectID, 0), MagicEffectItem{ name2, description, icon, effectID, 0 });
     }
 }
 

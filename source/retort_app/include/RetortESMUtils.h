@@ -6,7 +6,7 @@
 #include <windows.h>
 #include <commctrl.h>
 
-void BuildItems(const RecordsCollection& records_map, MagicEffectItems& items);
+void BuildSpellEffectsItems(const RecordsCollection& records_map, MagicEffectItems& items);
 
 void BuildIngredients(const RecordsCollection& records_map, IngedientsItems& ingredients_items);
 

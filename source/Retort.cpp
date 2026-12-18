@@ -72,7 +72,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     if (!readSuccess)
         return FALSE;
 
-    BuildItems(records_map, magic_effects_items);
+    BuildSpellEffectsItems(records_map, magic_effects_items);
     BuildIngredients(records_map, ingredients_items);
 
     // TODO: Place code here.
@@ -232,19 +232,12 @@ void UpdateList2(int effectID) // ingredients_items
     for (const auto& item : ingredients_items)
     {
         // filtering logic
-        bool hasEffect = ((effectID == item.second.effectId[0]) ||
-            (effectID == item.second.effectId[1]) ||
-            (effectID == item.second.effectId[2]) ||
-            (effectID == item.second.effectId[3]));
-
-        if (!hasEffect)
-        {
-            hasEffect =
-                (effectID == (item.second.effectId[0] << (item.second.attrId[0] + 4))) ||
-                (effectID == (item.second.effectId[1] << (item.second.attrId[1] + 4))) ||
-                (effectID == (item.second.effectId[2] << (item.second.attrId[2] + 4))) ||
-                (effectID == (item.second.effectId[3] << (item.second.attrId[3] + 4)));
-        }
+        bool hasEffect = (
+            (effectID == effectID2Hash(item.second.effectId[0], item.second.attrId[0])) ||
+            (effectID == effectID2Hash(item.second.effectId[1], item.second.attrId[1])) ||
+            (effectID == effectID2Hash(item.second.effectId[2], item.second.attrId[2])) ||
+            (effectID == effectID2Hash(item.second.effectId[3], item.second.attrId[3]))
+        );
 
         if (!hasEffect)
             continue;
@@ -283,14 +276,11 @@ void UpdateList3(std::wstring& igredientID)
     int row = 0;
     for (unsigned idx = 0; idx < 4; ++idx)
     {
-        int effectID = item->second.effectId[idx];
-
-        if (effectID == 17 || effectID == 22 || effectID == 74 || effectID == 79)
-            effectID = effectID << (item->second.attrId[idx] + 4);
-
+        int effectID = effectID2Hash(item->second.effectId[idx], item->second.attrId[idx]);
         const auto effect_it = magic_effects_items.find(effectID);
         if (effect_it == magic_effects_items.end())
             continue;
+
         // icon idx
         int imageIndex = GetImageIndex(effect_it->second.icon, hImageListMGEF, magic_effects_imageCache);
 
@@ -374,10 +364,7 @@ void UpdateList4()
 
         for (size_t idx = 0; idx < 4; ++idx)
         {
-            int effectID = item->second.effectId[idx];
-            if (effectID == 17 || effectID == 22 || effectID == 74 || effectID == 79)
-                effectID = effectID << (item->second.attrId[idx] + 4);
-
+            int effectID = effectID2Hash(item->second.effectId[idx], item->second.attrId[idx]);
             auto it = igredientsEffects.find(effectID);
             if (it != igredientsEffects.end())
                 potionEffects.emplace(effectID);

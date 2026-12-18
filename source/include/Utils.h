@@ -60,6 +60,23 @@ inline const wchar_t* AttrToStr(int attributeID)
     return attrName[attributeID];
 }
 
+// is effect id of effect that affects attributes
+inline bool DoesAffectAttribute(int effectID)
+{
+    return (effectID == 17 || effectID == 22 || effectID == 74 || effectID == 79);
+}
+
+
+inline int effectID2Hash(int effectID, int attrID)
+{
+    // need to check because sadly some ingredient records have non-zero attrID for effects that are not attr-affecting
+    if (DoesAffectAttribute(effectID))
+        return (effectID * 1000 + attrID);
+
+    return (effectID * 1000);
+}
+
+// id of spell effect name is hardcoded in Morrowind engine
 inline const char* effectIntIdToStr(int effectID)
 {
     static const char* sEffectNames[] = {
