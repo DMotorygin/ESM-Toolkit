@@ -4,6 +4,7 @@
 
 #include <string>
 #include <vector>
+#include <set>
 #include <algorithm>
 #include <cassert>
 #include <filesystem>
@@ -230,3 +231,27 @@ inline const char* effectIntIdToStr(int effectID)
     return sEffectNames[effectID];
 }
 
+static const std::set<std::wstring> unique_igr_IDs = {
+    L"ingred_bread_01_UNI2",
+    L"ingred_cursed_daedras_heart_01",
+    L"ingred_Dae_cursed_diamond_01",
+    L"ingred_Dae_cursed_emerald_01",
+    L"ingred_guar_hide_girith",
+    L"ingred_human_meat_01",
+    L"ingred_guar_hide_marsus",
+    L"ingred_scrib_jelly_02",
+    L"ingred_bread_01_UNI3",
+    L"ingred_Dae_cursed_pearl_01",
+    L"poison_goop00",
+    L"ingred_Dae_cursed_raw_ebony_01",
+    L"ingred_raw_glass_tinos",
+    L"ingred_gold_kanet_unique",
+    L"ingred_Dae_cursed_ruby_01",
+    L"ingred_treated_bittergreen_uniq",
+    L"ingred_blood_innocent_unique",
+    L"ingred_eyeball_unique",
+    L"ingred_innocent_heart",
+    L"ingred_udyrfrykte_heart",
+    L"ingred_wolf_heart",
+    L"ingred_emerald_pinetear",
+};

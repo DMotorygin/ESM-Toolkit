@@ -40,6 +40,7 @@ HWND hEffectsList = nullptr;
 HWND hIngridientsList = nullptr;
 HWND hSelectedIngridientList = nullptr;
 HWND hCurrentPotionList = nullptr;
+HWND hFilterCheckbox = nullptr;
 HIMAGELIST hImageListMGEF = nullptr;
 HIMAGELIST hImageListINGR = nullptr;
 
@@ -50,6 +51,7 @@ IngedientsItems ingredients_items;
 std::unordered_map<std::wstring, int> magic_effects_imageCache;
 std::unordered_map<std::wstring, int> ingredients_imageCache;
 
+static bool s_bIsFilterEnabled = false;
 
 
 // Forward declarations of functions included in this code module:
@@ -232,6 +234,13 @@ void UpdateList2(int effectID) // ingredients_items
     for (const auto& item : ingredients_items)
     {
         // filtering logic
+        if (s_bIsFilterEnabled) {
+            std::wstring ingrID = item.first;
+            ingrID.pop_back(); // remove '\0'
+            if (unique_igr_IDs.find(ingrID) != unique_igr_IDs.end())
+                continue;
+        }
+
         bool hasEffect = (
             (effectID == effectID2Hash(item.second.effectId[0], item.second.attrId[0])) ||
             (effectID == effectID2Hash(item.second.effectId[1], item.second.attrId[1])) ||
@@ -485,6 +494,27 @@ void CreateMainControls(HWND hWnd)
     int listY = 46;
     int listY2 = listY + listHeight + 100;
 
+    // - Checkbox
+    hFilterCheckbox = CreateWindowExW(
+        0,
+        L"BUTTON",
+        L"Hide Unique",
+        WS_CHILD | WS_VISIBLE | WS_TABSTOP |
+        BS_AUTOCHECKBOX,
+        listX2, 10, 140, 26,
+        hWnd,
+        (HMENU)(INT_PTR)IDC_FILTER_CHECKBOX,
+        hInst,
+        nullptr
+    );
+
+    SendMessageW(
+        hFilterCheckbox,
+        WM_SETFONT,
+        (WPARAM)GetStockObject(DEFAULT_GUI_FONT),
+        TRUE
+    );
+
     // - Magic Effects View
     hEffectsList = CreateWindowExW(
         WS_EX_CLIENTEDGE,
@@ -697,6 +727,18 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                 HIWORD(wParam) == EN_CHANGE)
             {
                 UpdateList1();
+                return 0;
+            }
+            else if (LOWORD(wParam) == IDC_FILTER_CHECKBOX &&
+                HIWORD(wParam) == BN_CLICKED)
+            {
+                s_bIsFilterEnabled = (SendMessage(
+                    hFilterCheckbox,
+                    BM_GETCHECK,
+                    0,
+                    0
+                ) == BST_CHECKED);
+
                 return 0;
             }
 
