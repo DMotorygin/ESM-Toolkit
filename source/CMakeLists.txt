@@ -10,7 +10,7 @@ find_package(LibXml2 CONFIG REQUIRED)
 
 add_executable(esmDumper)
 add_executable(esmRetort WIN32)
-add_executable(esmAlembic WIN32)
+add_executable(esmAlembic)
 
 # --------------------------------------------
 # Target Configuration
@@ -64,6 +64,8 @@ add_custom_command(TARGET esmRetort POST_BUILD
 )
 
 set(ALEMBIC_SOURCES
+    pch.cpp 
+	Reader.cpp
 	alembic_app/Alembic.cpp)
 	
 target_sources(esmAlembic PRIVATE ${ALEMBIC_SOURCES})

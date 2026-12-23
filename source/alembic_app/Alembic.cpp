@@ -5,6 +5,7 @@
 
 #include "Reader.h"
 #include "Record.h"
+#include "Alembic.h"
 #include "xmlUtils.h"
 
 #include <stdio.h>
@@ -34,7 +35,7 @@ int main(int argc, char* argv[])
 
     // read from input what potion is requested to make
 
-    // generate all possible recepits of this potion
+    // generate all possible recipes of this potion
 
     // print them into console
 
