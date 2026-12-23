@@ -8,8 +8,9 @@ find_package(LibXml2 CONFIG REQUIRED)
 # Targets Definition
 # --------------------------------------------
 
-add_executable(esmToolkit)
+add_executable(esmDumper)
 add_executable(esmRetort WIN32)
+add_executable(esmAlembic WIN32)
 
 # --------------------------------------------
 # Target Configuration
@@ -24,12 +25,12 @@ set(ESM_SOURCES
 	Reader.cpp
     esmReader.cpp)
 
-target_sources(esmToolkit PRIVATE ${ESM_SOURCES})
-target_include_directories(esmToolkit PRIVATE include)
-target_link_libraries(esmToolkit PRIVATE LibXml2::LibXml2)
+target_sources(esmDumper PRIVATE ${ESM_SOURCES})
+target_include_directories(esmDumper PRIVATE include)
+target_link_libraries(esmDumper PRIVATE LibXml2::LibXml2)
 
 if (DUMP_ESM_TO_XML)
-    target_compile_definitions(esmToolkit PRIVATE
+    target_compile_definitions(esmDumper PRIVATE
         DUMP_ESM_TO_XML
     )
 endif()
@@ -62,15 +63,31 @@ add_custom_command(TARGET esmRetort POST_BUILD
         "$<TARGET_FILE_DIR:esmRetort>/PNG"
 )
 
+set(ALEMBIC_SOURCES
+	alembic_app/Alembic.cpp)
+	
+target_sources(esmAlembic PRIVATE ${ALEMBIC_SOURCES})
+
+target_include_directories(esmAlembic PRIVATE 
+	include
+	alembic_app/include)
+
+target_link_libraries(esmAlembic PRIVATE LibXml2::LibXml2)
+
+target_compile_definitions(esmAlembic PRIVATE
+    UNICODE
+    _UNICODE
+)
+
 # --------------------------------------------
 # Target Installation
 # --------------------------------------------
 
 if (ESMTOOLKIT_INSTALL_TARGETS AND NOT CMAKE_SKIP_INSTALL_RULES)
-    install(TARGETS esmToolkit
-            EXPORT esmToolkit-export
-            RUNTIME COMPONENT esmToolkit-exe
+    install(TARGETS esmDumper
+            EXPORT esmDumper-export
+            RUNTIME COMPONENT esmDumper-exe
             )
 
-    win32_copy_runtime_deps(esmToolkit esmToolkit-export)
+    win32_copy_runtime_deps(esmDumper esmDumper-export)
 endif ()
