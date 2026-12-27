@@ -73,7 +73,7 @@ void BuildSpellEffectsItems(const RecordsCollection& records_map, MagicEffectIte
         if (DoesAffectAttribute(effectID)) {
             for (int idx = 0; idx < 8; ++idx)
                 items.emplace(effectID2Hash(effectID, idx),
-                    MagicEffectItem{ name2 + L" " + AttrToStr(idx), description, icon, effectID, idx });
+                    MagicEffectItem{ name2 + L" " + AttrToStr<wchar_t>(idx), description, icon, effectID, idx });
             continue;
         }
 

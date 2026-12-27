@@ -43,6 +43,10 @@ inline bool ContainsIgnoreCase(
 		long Luck[2]
 */
 
+template<typename T>
+inline const T* AttrToStr(int attributeID);
+
+template<>
 inline const wchar_t* AttrToStr(int attributeID)
 {
     static const wchar_t* attrName[] = {
@@ -60,6 +64,26 @@ inline const wchar_t* AttrToStr(int attributeID)
 
     return attrName[attributeID];
 }
+
+template<>
+inline const char* AttrToStr(int attributeID)
+{
+    static const char* attrName[] = {
+        "Strength",
+        "Intelligence",
+        "Willpower",
+        "Agility",
+        "Speed",
+        "Endurance",
+        "Personality",
+        "Luck"
+    };
+
+    assert(attributeID >= 0 && attributeID < 8);
+
+    return attrName[attributeID];
+}
+
 
 // is effect id of effect that affects attributes
 inline bool DoesAffectAttribute(int effectID)

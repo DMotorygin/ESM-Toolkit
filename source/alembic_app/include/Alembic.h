@@ -1,6 +1,8 @@
 #pragma once
 
 #include <string>
+#include <array>
+#include <vector>
 #include <unordered_map>
 #include <algorithm>
 
@@ -14,17 +16,16 @@ struct MagicEffectItem
 
 using MagicEffectItems = std::unordered_map<unsigned int, MagicEffectItem<std::string>>;
 
-template<typename T>
-struct IngedientsItem
+struct IngredientItem
 {
-    const T name;
+    const std::string name;
     int effectId[4];
     int attrId[4];
     // technically need another one for skill ID, 
     // but there are no alchemical ingredients that affect skills
 
-    IngedientsItem(
-        const T& _name,
+    IngredientItem(
+        const std::string& _name,
         const int* pEffects,
         const int* pAttrs)
         : name(_name)
@@ -34,5 +35,14 @@ struct IngedientsItem
     };
 };
 
-using IngedientsItems = std::unordered_map<std::string, IngedientsItem<std::string>>;
+using Recipe = std::array<std::string, 4>;
 
+using IngredientsItems = std::unordered_map<std::string, IngredientItem>;
+
+void BuildSpellEffectsItems(const RecordsCollection& records_map, MagicEffectItems& items);
+
+void BuildIngredients(const RecordsCollection& records_map, IngredientsItems& ingredients_items);
+
+void GenerateRecipes(const std::vector<int>& potion, const IngredientsItems& ingredients, std::vector<Recipe>& recipes);
+
+bool HasEffect(int effectID, const IngredientItem& item);
