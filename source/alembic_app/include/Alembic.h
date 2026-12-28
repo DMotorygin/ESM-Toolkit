@@ -44,6 +44,13 @@ void BuildSpellEffectsItems(const RecordsCollection& records_map, MagicEffectIte
 
 void BuildIngredients(const RecordsCollection& records_map, IngredientsItems& ingredients_items);
 
-void GenerateRecipes(const std::vector<int>& potion, const IngredientsItems& ingredients, std::vector<Recipe>& recipes);
+void GenerateRecipes(const std::vector<int>& potion, const IngredientsItems& ingredients, std::set<Recipe>& out_recipes);
+
+void GeneratePotion(std::set<int>& potion, const IngredientsItems& ingredients, const Recipe& recipe);
 
 bool HasEffect(int effectID, const IngredientItem& item);
+
+void PrintRecipes(
+    const std::set<Recipe>& recipes,
+    const IngredientsItems& ingredients,
+    const MagicEffectItems& magic_effects);

@@ -66,7 +66,8 @@ add_custom_command(TARGET esmRetort POST_BUILD
 set(ALEMBIC_SOURCES
     pch.cpp 
 	Reader.cpp
-	alembic_app/Alembic.cpp)
+	alembic_app/Alembic.cpp
+	alembic_app/Alemic_app.cpp)
 	
 target_sources(esmAlembic PRIVATE ${ALEMBIC_SOURCES})
 

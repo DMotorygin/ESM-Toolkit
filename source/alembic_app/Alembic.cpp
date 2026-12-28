@@ -12,9 +12,6 @@
 #include <stdio.h>
 #include <chrono>
 
-RecordsCollection records_map;
-MagicEffectItems magic_effects;
-IngredientsItems ingredients;
 
 void BuildSpellEffectsItems(const RecordsCollection& records_map, MagicEffectItems& items)
 {
@@ -161,12 +158,12 @@ void GenerateRecipes(const std::vector<int>& potion, const IngredientsItems& ing
     generate(effect_pairs, effect_pairs.begin(), {}, out_recipes);
 }
 
-void GeneratePotion(std::set<int>& potion, const Recipe& recipe)
+void GeneratePotion(std::set<int>& potion, const IngredientsItems& ingredients, const Recipe& recipe)
 {
     std::set<int> candidate_potion_effects;
 
     for (const std::string& ingredient_id : recipe) {
-        IngredientsItems::iterator item = ingredients.find(ingredient_id);
+        IngredientsItems::const_iterator item = ingredients.find(ingredient_id);
         if (item == ingredients.end())
             continue;
 
@@ -184,7 +181,8 @@ void GeneratePotion(std::set<int>& potion, const Recipe& recipe)
 
 void PrintRecipes(
     const std::set<Recipe>& recipes,
-    const IngredientsItems& ingredients)
+    const IngredientsItems& ingredients,
+    const MagicEffectItems& magic_effects)
 {
     for (const auto& recipe : recipes) {
         for (const auto& ingredient_id : recipe) {
@@ -200,7 +198,7 @@ void PrintRecipes(
 
         std::cout << " : ";
         std::set<int> potion;
-        GeneratePotion(potion, recipe);
+        GeneratePotion(potion, ingredients, recipe);
         for (const auto magic_effectid : potion) {
             auto it = magic_effects.find(magic_effectid);
 
@@ -215,63 +213,4 @@ void PrintRecipes(
     }
 }
 
-typedef std::chrono::high_resolution_clock chrono;
-typedef std::chrono::milliseconds ms;
-typedef std::chrono::duration<float> fsec;
 
-// Args example:
-// "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Morrowind\\Data Files\\Morrowind.esm"  "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Morrowind\\Data Files\\Tribunal.esm" "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Morrowind\\Data Files\\Bloodmoon.esm"
-int main(int argc, char* argv[])
-{
-    if (argc < 3)
-        return 1;
-
-    // read esm
-    for (int idx = 1; idx < argc; ++idx)
-    {
-        std::string filepath(argv[idx]);
-        bool success = ReadBinESMToMap(filepath, records_map);
-        assert(success);
-        if (!success)
-            return 1;
-    }
-
-    // make spell effects and igridients data structures
-    BuildSpellEffectsItems(records_map, magic_effects);
-    BuildIngredients(records_map, ingredients);
-
-    // purge quest ingridients
-    for (auto item = ingredients.begin(); item != ingredients.end(); )
-    {
-        std::string ingrID = item->first;
-        ingrID.pop_back(); // remove '\0'
-        if (unique_igr_IDs_s.find(ingrID) != unique_igr_IDs_s.end())
-            item = ingredients.erase(item);
-        else
-            item++;
-    }
-
-    // read from input what potion is requested to make
-    // - placeholder for now
-    std::vector<int> potion = { 0, 1000 };
-
-    // time logging
-    chrono::time_point t0 = chrono::now();
-
-    // generate all possible recipes of this potion
-    std::set<Recipe> recipes;
-    GenerateRecipes(potion, ingredients, recipes);
-
-    // output time log
-    chrono::time_point t1 = chrono::now();
-    fsec fs = t1 - t0;
-    ms d = std::chrono::duration_cast<ms>(fs);
-    std::cout << "time spent making recepues: " << std::to_string(d.count()).c_str() << " ms\n";
-
-    // print them into console
-    // - both ingredients and spell effects
-    PrintRecipes(recipes, ingredients);
-
-    std::cout << "Run Completed!\n";
-    return 0;
-}
