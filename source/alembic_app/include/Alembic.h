@@ -3,6 +3,7 @@
 #include <string>
 #include <array>
 #include <vector>
+#include <set>
 #include <unordered_map>
 #include <algorithm>
 
@@ -35,7 +36,7 @@ struct IngredientItem
     };
 };
 
-using Recipe = std::array<std::string, 4>;
+using Recipe = std::set<std::string>;
 
 using IngredientsItems = std::unordered_map<std::string, IngredientItem>;
 

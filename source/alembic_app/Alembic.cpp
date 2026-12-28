@@ -109,10 +109,7 @@ void generate(
         if (current.size() > 4)
             return;
 
-        Recipe recipe{};
-        std::copy(current.begin(), current.end(), recipe.begin());
-
-        out.insert(recipe);
+        out.insert(std::move(current));
 
         return;
     }
