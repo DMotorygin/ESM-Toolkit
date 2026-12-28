@@ -161,6 +161,27 @@ void GenerateRecipes(const std::vector<int>& potion, const IngredientsItems& ing
     generate(effect_pairs, effect_pairs.begin(), {}, out_recipes);
 }
 
+void GeneratePotion(std::set<int>& potion, const Recipe& recipe)
+{
+    std::set<int> candidate_potion_effects;
+
+    for (const std::string& ingredient_id : recipe) {
+        IngredientsItems::iterator item = ingredients.find(ingredient_id);
+        if (item == ingredients.end())
+            continue;
+
+        for (short idx = 0; idx < 4; ++idx) {
+            int hash = effectID2Hash(item->second.effectId[idx], item->second.attrId[idx]);
+
+            if (candidate_potion_effects.find(hash) != candidate_potion_effects.end())
+                potion.insert(hash);
+        }
+
+        for (short idx = 0; idx < 4; ++idx)
+            candidate_potion_effects.insert(effectID2Hash(item->second.effectId[idx], item->second.attrId[idx]));
+    }
+}
+
 void PrintRecipes(
     const std::set<Recipe>& recipes,
     const IngredientsItems& ingredients)
@@ -174,6 +195,19 @@ void PrintRecipes(
             else
                 std::cout << ingredient_id;
 
+            std::cout << ", ";
+        }
+
+        std::cout << " : ";
+        std::set<int> potion;
+        GeneratePotion(potion, recipe);
+        for (const auto magic_effectid : potion) {
+            auto it = magic_effects.find(magic_effectid);
+
+            if (it == magic_effects.end())
+                continue;
+
+            std::cout << it->second.name;
             std::cout << ", ";
         }
 
