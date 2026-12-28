@@ -52,9 +52,19 @@ int main(int argc, char* argv[])
             item++;
     }
 
+    std::vector<int> potion;
+
     // read from input what potion is requested to make
-    // - placeholder for now
-    std::vector<int> potion = { 74000, 74005, 74006 };
+    std::cout << "Enter potion IDs (comma-separated): ";
+    std::string input;
+    std::getline(std::cin, input);
+    std::stringstream ss(input);
+    std::string token;
+
+    while (std::getline(ss, token, ','))
+    {
+        potion.push_back(std::stoi(token));
+    }
 
     // time logging
     chrono::time_point t0 = chrono::now();
