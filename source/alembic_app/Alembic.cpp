@@ -103,7 +103,7 @@ void generate(
     const std::set<std::set<Pair>>& sets,
     std::set<std::set<Pair>>::const_iterator it,
     std::set<std::string> current,
-    std::vector<std::array<std::string, 4>>& out)
+    std::set<Recipe>& out)
 {
     if (it == sets.end()) {
         if (current.size() > 4)
@@ -111,7 +111,8 @@ void generate(
 
         Recipe recipe{};
         std::copy(current.begin(), current.end(), recipe.begin());
-        out.push_back(std::move(recipe));
+
+        out.insert(recipe);
 
         return;
     }
@@ -126,7 +127,7 @@ void generate(
     }
 }
 
-void GenerateRecipes(const std::vector<int>& potion, const IngredientsItems& ingredients, std::vector<Recipe>& out_recipes)
+void GenerateRecipes(const std::vector<int>& potion, const IngredientsItems& ingredients, std::set<Recipe>& out_recipes)
 {
     out_recipes.clear();
 
@@ -162,20 +163,20 @@ void GenerateRecipes(const std::vector<int>& potion, const IngredientsItems& ing
     generate(effect_pairs, effect_pairs.begin(), {}, out_recipes);
 }
 
-void PrintRecipes(const std::vector<Recipe>& recipes)
+void PrintRecipes(
+    const std::set<Recipe>& recipes,
+    const IngredientsItems& ingredients)
 {
     for (const auto& recipe : recipes) {
-        bool first = true;
+        for (const auto& ingredient_id : recipe) {
+            auto it = ingredients.find(ingredient_id);
 
-        for (const auto& ingredient : recipe) {
-            if (ingredient.empty())
-                continue;
+            if (it != ingredients.end())
+                std::cout << it->second.name;
+            else
+                std::cout << ingredient_id;
 
-            if (!first)
-                std::cout << ", ";
-
-            std::cout << ingredient;
-            first = false;
+            std::cout << ", ";
         }
 
         std::cout << '\n';
@@ -211,12 +212,12 @@ int main(int argc, char* argv[])
     std::vector<int> potion = { 0, 1000 };
 
     // generate all possible recipes of this potion
-    std::vector<Recipe> recipes;
+    std::set<Recipe> recipes;
     GenerateRecipes(potion, ingredients, recipes);
 
     // print them into console
     // - both ingredients and spell effects
-    PrintRecipes(recipes);
+    PrintRecipes(recipes, ingredients);
 
     std::cout << "Run Completed!\n";
     return 0;
