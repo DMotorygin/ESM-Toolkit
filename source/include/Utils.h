@@ -279,3 +279,28 @@ static const std::set<std::wstring> unique_igr_IDs = {
     L"ingred_wolf_heart",
     L"ingred_emerald_pinetear",
 };
+
+static const std::set<std::string> unique_igr_IDs_s = {
+    "ingred_bread_01_UNI2",
+    "ingred_cursed_daedras_heart_01",
+    "ingred_Dae_cursed_diamond_01",
+    "ingred_Dae_cursed_emerald_01",
+    "ingred_guar_hide_girith",
+    "ingred_human_meat_01",
+    "ingred_guar_hide_marsus",
+    "ingred_scrib_jelly_02",
+    "ingred_bread_01_UNI3",
+    "ingred_Dae_cursed_pearl_01",
+    "poison_goop00",
+    "ingred_Dae_cursed_raw_ebony_01",
+    "ingred_raw_glass_tinos",
+    "ingred_gold_kanet_unique",
+    "ingred_Dae_cursed_ruby_01",
+    "ingred_treated_bittergreen_uniq",
+    "ingred_blood_innocent_unique",
+    "ingred_eyeball_unique",
+    "ingred_innocent_heart",
+    "ingred_udyrfrykte_heart",
+    "ingred_wolf_heart",
+    "ingred_emerald_pinetear",
+};
